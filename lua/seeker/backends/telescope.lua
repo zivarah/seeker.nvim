@@ -118,10 +118,14 @@ M.create_file_picker = function(custom_picker_opts, mode)
     local opts = vim.tbl_deep_extend('force', config.picker_opts or {}, {})
     opts = vim.tbl_deep_extend('force', opts, custom_picker_opts or {})
 
+    local user_mappings = opts.attach_mappings
     opts.attach_mappings = function(prompt_bufnr, map)
         map({ 'i', 'n' }, config.toggle_key, function()
             toggle_to_grep(prompt_bufnr, custom_picker_opts)
         end)
+        if user_mappings then
+            return user_mappings(prompt_bufnr, map)
+        end
         return true
     end
 
@@ -169,10 +173,14 @@ M.create_grep_picker = function(custom_picker_opts)
     local opts = vim.tbl_deep_extend('force', config.picker_opts or {}, {})
     opts = vim.tbl_deep_extend('force', opts, custom_picker_opts or {})
 
+    local user_mappings = opts.attach_mappings
     opts.attach_mappings = function(prompt_bufnr, map)
         map({ 'i', 'n' }, config.toggle_key, function()
             toggle_to_file(prompt_bufnr, custom_picker_opts)
         end)
+        if user_mappings then
+            return user_mappings(prompt_bufnr, map)
+        end
         return true
     end
 
@@ -193,10 +201,14 @@ M.create_grep_word_picker = function(custom_picker_opts)
     local opts = vim.tbl_deep_extend('force', config.picker_opts or {}, {})
     opts = vim.tbl_deep_extend('force', opts, custom_picker_opts or {})
 
+    local user_mappings = opts.attach_mappings
     opts.attach_mappings = function(prompt_bufnr, map)
         map({ 'i', 'n' }, config.toggle_key, function()
             toggle_to_file(prompt_bufnr, custom_picker_opts)
         end)
+        if user_mappings then
+            return user_mappings(prompt_bufnr, map)
+        end
         return true
     end
 

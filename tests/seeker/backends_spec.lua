@@ -217,6 +217,11 @@ describe('seeker.backends', function()
     describe('telescope backend', function()
         local backend
 
+        local did_call_custom_attach_mappings
+        local function custom_attach_mappings()
+            did_call_custom_attach_mappings = true
+        end
+
         before_each(function()
             package.loaded['seeker.backends.telescope'] = nil
             package.loaded['telescope.builtin'] = {
@@ -226,6 +231,7 @@ describe('seeker.backends', function()
                 git_files = function() end
             }
             backend = require('seeker.backends.telescope')
+            did_call_custom_attach_mappings = false
         end)
 
         describe('create_grep_picker', function()
@@ -235,11 +241,13 @@ describe('seeker.backends', function()
                     captured_opts = opts
                 end
 
-                backend.create_grep_picker({})
+                backend.create_grep_picker({ attach_mappings = custom_attach_mappings })
 
                 assert.is_not_nil(captured_opts)
                 assert.is_not_nil(captured_opts.attach_mappings)
                 assert.is_function(captured_opts.attach_mappings)
+                captured_opts.attach_mappings(0, function() end)
+                assert.is_true(did_call_custom_attach_mappings)
             end)
 
             it('should set search_dirs when file_list exists', function()
@@ -274,11 +282,13 @@ describe('seeker.backends', function()
                     captured_opts = opts
                 end
 
-                backend.create_file_picker({}, 'files')
+                backend.create_file_picker({ attach_mappings = custom_attach_mappings }, 'files')
 
                 assert.is_not_nil(captured_opts)
                 assert.is_not_nil(captured_opts.attach_mappings)
                 assert.is_function(captured_opts.attach_mappings)
+                captured_opts.attach_mappings(0, function() end)
+                assert.is_true(did_call_custom_attach_mappings)
             end)
 
             it('should use git_files when mode is git_files', function()
@@ -311,11 +321,13 @@ describe('seeker.backends', function()
                     captured_opts = opts
                 end
 
-                backend.create_grep_word_picker({})
+                backend.create_grep_word_picker({ attach_mappings = custom_attach_mappings })
 
                 assert.is_not_nil(captured_opts)
                 assert.is_not_nil(captured_opts.attach_mappings)
                 assert.is_function(captured_opts.attach_mappings)
+                captured_opts.attach_mappings(0, function() end)
+                assert.is_true(did_call_custom_attach_mappings)
             end)
 
             it('should set search_dirs when file_list exists', function()
